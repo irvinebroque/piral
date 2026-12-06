@@ -13,7 +13,7 @@ We have a few guides for some of the most popular hosting services online.
 
 [![Buddy](../logos/buddy.svg)](./buddy.md)
 
-[![Cloudflare Pages](../logos/cloudflare.svg)](./cloudflare.md)
+[![Cloudflare](../logos/cloudflare.svg)](./cloudflare.md)
 
 [![Edge.io](../logos/edgio.svg)](./edgio.md)
 
