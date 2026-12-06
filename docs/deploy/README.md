@@ -6,7 +6,7 @@ The available guides:
 
 - [AWS Amplify](./aws-amplify.md)
 - [Buddy](./buddy.md)
-- [Cloudflare Pages](./cloudflare.md)
+- [Cloudflare](./cloudflare.md)
 - [Edgio](./edgio.md)
 - [GitHub Pages](./github.md)
 - [GitLab Pages](./gitlab.md)
