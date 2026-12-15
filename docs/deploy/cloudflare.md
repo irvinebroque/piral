@@ -21,7 +21,7 @@ This guide includes:
 To get started, you will need:
 
 - A Cloudflare account. If you don't already have one, you can create a free Cloudflare account during the process.
-- Node.js 22.18 or later if deploying with the [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/).
+- The latest patch of a supported Node.js LTS release if deploying with the [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/).
 - Your app code pushed to a [GitHub](https://github.com/) or a [GitLab](https://about.gitlab.com/) repository (for Git-connected deployments).
 
 ## Cloudflare Workers
@@ -33,7 +33,7 @@ To get started, you will need:
 1. Install the [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/) and authenticate with your Cloudflare account:
 
     ```sh
-    npm install --global cf
+    npm install --global cf@latest
     cf auth login
     ```
 
@@ -43,16 +43,14 @@ To get started, you will need:
     npm run build
     ```
 
-3. Initialize Cloudflare Workers in your project root using automatic configuration:
+3. Install `cf` locally so [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) can import `cf/config`. Add `.cloudflare/` to your *.gitignore*.
 
     ```sh
-    cf init .
+    npm install --save-dev cf@latest
     ```
 
-    `cf init .` installs `cf`, adds `dev` and `deploy` scripts to *package.json*, and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) and *wrangler.config.ts*. Add `.cloudflare/` to your *.gitignore* so local build output and generated types are not committed.
-
     ::: tip: Output directory for Piral
-    Because a Piral app shell typically keeps its source HTML in `src/index.html` or `public/index.html` while `piral build` writes the release bundle to `dist/release`, update `assetsDirectory` in the generated *wrangler.config.ts* to `"dist/release"` so `cf dev` and `cf deploy` use your built release output. If your project does not have a source `index.html` for `cf init .` to detect, install `cf` locally (`npm install --save-dev cf`), create `cloudflare.config.ts` below, and pass `./dist/release` directly to `cf deploy`.
+    Pass `./dist/release` directly to `cf deploy`. Automatic detection with `cf init .` can select a source directory such as `src` or `public` rather than Piral's nested release bundle.
     :::
 
 4. Enable SPA fallback routing in `cloudflare.config.ts` so client-side routes and page refreshes serve `index.html`:
@@ -73,19 +71,10 @@ To get started, you will need:
 
     Set `"type": "module"` in *package.json* so Node.js loads `cloudflare.config.ts` as an ES module.
 
-5. Preview your built app shell locally or deploy it to Cloudflare Workers:
+5. Check the built app shell without uploading files, then deploy it to Cloudflare Workers:
 
     ```sh
-    # Preview the built dist/release output locally (including SPA routes)
-    cf dev
-
-    # Deploy to Cloudflare Workers
-    cf deploy
-    ```
-
-    You can also deploy the built `dist/release` directory directly without a `wrangler.config.ts` file:
-
-    ```sh
+    cf deploy ./dist/release --dry-run
     cf deploy ./dist/release
     ```
 
@@ -101,11 +90,12 @@ Use [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to
 4. Configure your project build settings:
 
     - **Build command:** `npm run build`
-    - **Deploy command:** `npx cf deploy ./dist/release` (or `npx cf deploy` if *wrangler.config.ts* sets `assetsDirectory` to `"dist/release"`)
+    - **Deploy command:** `npx cf deploy ./dist/release`
+    - **Preview command:** `npx cf previews deploy ./dist/release`
 
 5. Click **Save and Deploy**.
 
-Cloudflare will build and deploy your production branch to your `workers.dev` subdomain (or custom domain) and generate preview URLs for non-production branches.
+Cloudflare will build and deploy your production branch to your `workers.dev` subdomain (or custom domain) and generate preview URLs for non-production branches when preview builds are enabled.
 
 ## Cloudflare Pages
 
@@ -123,9 +113,7 @@ You can also deploy your Piral instance on [Cloudflare Pages](https://pages.clou
     - **Framework preset**: `None`
     - **Build command:** `npm run build`
     - **Build output directory:** `dist/release`
-    - **Environment variables (advanced)**: By default, Cloudflare Pages uses Node.js 12.18.0, but the Piral CLI requires a higher version (at least 14).
-
-    Add an environment variable with a **Variable name** of `NODE_VERSION` and a **Value** of `v14.19.2` or higher to tell Cloudflare to use a compatible Node version. Alternatively, add a `.nvmrc` file to your project to specify a Node version.
+    - **Environment variables (advanced)**: To use the same Node.js version as your local build, set `NODE_VERSION` or add a `.nvmrc` file to your project.
 
 7. Click the **Save and Deploy** button.
 
@@ -172,4 +160,4 @@ It's then possible to update or add a preview script to run `wrangler` in the *p
 ## Troubleshooting
 
 - If you're encountering build errors, double-check that the version of `node` you're using locally (`node -v`) matches the version configured in your environment (`NODE_VERSION` or `.nvmrc`).
-- When using `cf` and `cloudflare.config.ts`, ensure you are running Node.js 22.18 or later and have `"type": "module"` set in *package.json*.
+- When using `cf` and `cloudflare.config.ts`, ensure you are running the latest patch of a supported Node.js LTS release and have `"type": "module"` set in *package.json*.
